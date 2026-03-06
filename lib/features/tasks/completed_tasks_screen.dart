@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:tasky/core/services/prefs_service.dart';
 import 'package:tasky/models/task_model.dart';
-import 'package:tasky/widgets/task_list_view.dart';
+import 'package:tasky/features/tasks/task_list_view.dart';
 
 class CompletedTasksScreen extends StatefulWidget {
   const CompletedTasksScreen({super.key});
@@ -21,8 +21,7 @@ class _CompletedTasksScreenState extends State<CompletedTasksScreen> {
   }
 
   Future<void> _loadTasks() async {
-    final data =PrefsService().getString('tasks');
-
+    final data = PrefsService().getString('tasks');
 
     if (data != null) {
       List decoded = jsonDecode(data);
