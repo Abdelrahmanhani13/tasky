@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:tasky/core/services/prefs_service.dart';
 import 'package:tasky/models/task_model.dart';
-import 'package:tasky/screens/add_task_screen.dart';
+import 'package:tasky/features/add_task/add_task_screen.dart';
 import 'package:tasky/widgets/high_priority_tasks.dart';
 import 'package:tasky/widgets/task_list_view.dart';
 
