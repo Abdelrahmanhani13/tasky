@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:tasky/core/constants/storage_key.dart';
 import 'package:tasky/core/services/prefs_service.dart';
 import 'package:tasky/features/navigation/main_screen.dart';
 
@@ -102,7 +103,7 @@ class WelcomeScreen extends StatelessWidget {
                       onPressed: () async {
                         if (_globalKey.currentState!.validate()) {
                           await PrefsService().setString(
-                            'username',
+                            StorageKey.userName,
                             controller.value.text,
                           );
                           Navigator.push(

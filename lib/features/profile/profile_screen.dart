@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:tasky/core/constants/storage_key.dart';
 import 'package:tasky/core/services/prefs_service.dart';
 import 'package:tasky/core/theme/theme_controller.dart';
 import 'package:tasky/features/profile/user_details_screen.dart';
@@ -27,9 +28,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _loadUserData() async {
-    final name = PrefsService().getString('username') ?? '';
-    final quote = PrefsService().getString('motivation_quote') ?? '';
-    final imagePath = PrefsService().getString('profile_image_path');
+    final name = PrefsService().getString(StorageKey.userName) ?? '';
+    final quote = PrefsService().getString(StorageKey.motivationQuote) ?? '';
+    final imagePath = PrefsService().getString(StorageKey.profileImagePath);
 
     if (!mounted) return;
 
@@ -179,9 +180,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     icon: Icons.logout_rounded,
                     title: 'Log Out',
                     onTap: () async {
-                      await PrefsService().remove('username');
-                      await PrefsService().remove('motivation_quote');
-                      await PrefsService().remove('tasks');
+                      await PrefsService().remove(StorageKey.userName);
+                      await PrefsService().remove(StorageKey.motivationQuote);
+                      await PrefsService().remove(StorageKey.tasks);
 
                       if (mounted) {
                         Navigator.pushAndRemoveUntil(
@@ -255,7 +256,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final savedImage = await _saveImageToAppDir(image);
 
       // خزن المسار في SharedPreferences
-      await PrefsService().setString('profile_image_path', savedImage.path);
+      await PrefsService().setString(
+        StorageKey.profileImagePath,
+        savedImage.path,
+      );
 
       setState(() {
         _selectedImage = savedImage;

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:tasky/core/constants/storage_key.dart';
 import 'package:tasky/core/services/prefs_service.dart';
 import 'package:tasky/models/task_model.dart';
 
@@ -20,7 +21,7 @@ class TaskListView extends StatefulWidget {
 
 class _TaskListViewState extends State<TaskListView> {
   Future<void> deleteTask(int index) async {
-    final allData = PrefsService().getString('tasks');
+    final allData = PrefsService().getString(StorageKey.tasks);
 
     if (allData != null) {
       List<TaskModel> allDataList = (jsonDecode(allData) as List)
@@ -30,7 +31,7 @@ class _TaskListViewState extends State<TaskListView> {
       allDataList.removeWhere((task) => task.id == widget.tasks[index].id);
 
       await PrefsService().setString(
-        'tasks',
+        StorageKey.tasks,
         jsonEncode(allDataList.map((e) => e.toMap()).toList()),
       );
 
@@ -79,7 +80,9 @@ class _TaskListViewState extends State<TaskListView> {
                         widget.tasks[index].isDone = value ?? false;
                       });
 
-                      final allData = PrefsService().getString('tasks');
+                      final allData = PrefsService().getString(
+                        StorageKey.tasks,
+                      );
 
                       if (allData != null) {
                         List<TaskModel> allDataList =
@@ -94,7 +97,7 @@ class _TaskListViewState extends State<TaskListView> {
                         allDataList[newIndex] = widget.tasks[index];
 
                         await PrefsService().setString(
-                          'tasks',
+                          StorageKey.tasks,
                           jsonEncode(
                             allDataList.map((e) => e.toMap()).toList(),
                           ),

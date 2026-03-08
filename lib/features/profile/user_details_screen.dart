@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/core/constants/storage_key.dart';
 import 'package:tasky/core/services/prefs_service.dart';
 import 'package:tasky/core/widgets/custom_text_field.dart';
 
@@ -79,11 +80,11 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                 onPressed: () async {
                   if (_formKey.currentState!.validate()) {
                     await PrefsService().setString(
-                      'username',
+                      StorageKey.userName,
                       nameController.text.trim(),
                     );
                     await PrefsService().setString(
-                      'motivation_quote',
+                      StorageKey.motivationQuote,
                       quoteController.text.trim(),
                     );
 

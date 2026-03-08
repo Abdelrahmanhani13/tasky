@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:tasky/core/constants/storage_key.dart';
 import 'package:tasky/core/services/prefs_service.dart';
 import 'package:tasky/core/widgets/custom_text_field.dart';
 import 'package:tasky/models/task_model.dart';
@@ -97,7 +98,9 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   ),
                   onPressed: () async {
                     if (_globalKey.currentState!.validate()) {
-                      final taskJson = PrefsService().getString('tasks');
+                      final taskJson = PrefsService().getString(
+                        StorageKey.tasks,
+                      );
 
                       List<Map<String, dynamic>> tasksList = [];
 
@@ -117,7 +120,10 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                       print('tasks after added $tasksList');
 
                       final encodedList = jsonEncode(tasksList);
-                      await PrefsService().setString('tasks', encodedList);
+                      await PrefsService().setString(
+                        StorageKey.tasks,
+                        encodedList,
+                      );
                       Navigator.pop(context);
                     }
                   },

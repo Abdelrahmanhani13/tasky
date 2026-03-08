@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:tasky/core/constants/storage_key.dart';
 import 'package:tasky/core/services/prefs_service.dart';
 import 'package:tasky/models/task_model.dart';
 import 'package:tasky/features/add_task/add_task_screen.dart';
@@ -29,12 +30,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _loadUserData() async {
     setState(() {
-      userName = PrefsService().getString('username');
+      userName = PrefsService().getString(StorageKey.userName);
     });
   }
 
   void _loadListData() async {
-    final finalTask = PrefsService().getString('tasks');
+    final finalTask = PrefsService().getString(StorageKey.tasks);
     if (finalTask != null) {
       final taskAfterDecode = jsonDecode(finalTask) as List<dynamic>;
       setState(() {
