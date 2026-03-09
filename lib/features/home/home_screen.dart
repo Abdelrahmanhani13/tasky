@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -45,9 +46,18 @@ class HomeScreen extends StatelessWidget {
               // ── Greeting row ───────────────────────────────────────────
               Row(
                 children: [
-                  CircleAvatar(
-                    backgroundColor: Colors.transparent,
-                    child: SvgPicture.asset('assets/images/Thumbnail.svg'),
+                  Selector<UserProvider, File?>(
+                    selector: (BuildContext context, controller) =>
+                        controller.profileImage,
+                    builder: (BuildContext context, image, Widget? child) =>
+                        CircleAvatar(
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.surfaceContainerHighest,
+                          backgroundImage: image == null
+                              ? const AssetImage('assets/images/Thumbnail.png')
+                              : FileImage(image) as ImageProvider,
+                        ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -57,7 +67,7 @@ class HomeScreen extends StatelessWidget {
                         // Rebuilds only when userName changes
                         Selector<UserProvider, String>(
                           selector: (_, p) => p.userName,
-                          builder: (_, name, __) => Text(
+                          builder: (_, name, _) => Text(
                             '$_greeting, ${name.isEmpty ? 'there' : name}',
                             style: Theme.of(context).textTheme.labelSmall,
                             overflow: TextOverflow.ellipsis,
@@ -119,14 +129,12 @@ class HomeScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   'Achieved Tasks',
-                                  style:
-                                      Theme.of(context).textTheme.labelSmall,
+                                  style: Theme.of(context).textTheme.labelSmall,
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   '$done Out of $total Done',
-                                  style:
-                                      Theme.of(context).textTheme.titleSmall,
+                                  style: Theme.of(context).textTheme.titleSmall,
                                 ),
                               ],
                             ),
@@ -139,21 +147,17 @@ class HomeScreen extends StatelessWidget {
                                     height: 48,
                                     width: 48,
                                     child: CircularProgressIndicator(
-                                      valueColor:
-                                          const AlwaysStoppedAnimation(
+                                      valueColor: const AlwaysStoppedAnimation(
                                         Color(0xff15B86C),
                                       ),
                                       value: prog,
-                                      backgroundColor:
-                                          const Color(0xff6D6D6D),
+                                      backgroundColor: const Color(0xff6D6D6D),
                                     ),
                                   ),
                                 ),
                                 Text(
                                   percent,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleSmall!
+                                  style: Theme.of(context).textTheme.titleSmall!
                                       .copyWith(fontWeight: FontWeight.w500),
                                 ),
                               ],
@@ -170,7 +174,7 @@ class HomeScreen extends StatelessWidget {
               // ── High priority tasks – rebuilds only when HP list changes ─
               Selector<TaskProvider, List>(
                 selector: (_, p) => p.highPriorityTasks,
-                builder: (_, hpTasks, __) =>
+                builder: (_, hpTasks, _) =>
                     HighPriorityTasks(highPriorityTasks: hpTasks.cast()),
               ),
 
@@ -185,10 +189,9 @@ class HomeScreen extends StatelessWidget {
                     alignment: Alignment.bottomLeft,
                     child: Text(
                       'My tasks${total > 0 ? ' ($total)' : ''}',
-                      style: Theme.of(context)
-                          .textTheme
-                          .displaySmall!
-                          .copyWith(fontSize: 20),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.displaySmall!.copyWith(fontSize: 20),
                     ),
                   ),
                 ),
