@@ -1,54 +1,36 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:tasky/core/constants/storage_key.dart';
-import 'package:tasky/core/services/prefs_service.dart';
+import 'package:provider/provider.dart';
 import 'package:tasky/models/task_model.dart';
+import 'package:tasky/providers/task_provider.dart';
 
-class TaskListView extends StatefulWidget {
-  final List<TaskModel> tasks;
-  final VoidCallback reloadTasks;
+class TaskListView extends StatelessWidget {
+  const TaskListView({super.key, this.tasks});
 
-  const TaskListView({
-    super.key,
-    required this.tasks,
-    required this.reloadTasks,
-  });
-
-  @override
-  State<TaskListView> createState() => _TaskListViewState();
-}
-
-class _TaskListViewState extends State<TaskListView> {
-  Future<void> deleteTask(int index) async {
-    final allData = PrefsService().getString(StorageKey.tasks);
-
-    if (allData != null) {
-      List<TaskModel> allDataList = (jsonDecode(allData) as List)
-          .map((e) => TaskModel.fromJson(e))
-          .toList();
-
-      allDataList.removeWhere((task) => task.id == widget.tasks[index].id);
-
-      await PrefsService().setString(
-        StorageKey.tasks,
-        jsonEncode(allDataList.map((e) => e.toMap()).toList()),
-      );
-
-      widget.reloadTasks();
-    }
-  }
+  /// If [tasks] is provided, this specific list is rendered.
+  /// Otherwise, the full task list from [TaskProvider] is used.
+  final List<TaskModel>? tasks;
 
   @override
   Widget build(BuildContext context) {
+    // Use provided list or fall back to the full provider list
+    final taskList =
+        tasks ?? context.watch<TaskProvider>().tasks;
+
+    if (taskList.isEmpty) {
+      return const Center(
+        child: Text('No tasks yet!'),
+      );
+    }
+
     return ListView.builder(
       padding: const EdgeInsets.only(bottom: 60),
-      itemCount: widget.tasks.length,
+      itemCount: taskList.length,
       itemBuilder: (context, index) {
-        return Dismissible(
-          key: ValueKey(widget.tasks[index].id),
-          direction: DismissDirection.endToStart,
+        final task = taskList[index];
 
+        return Dismissible(
+          key: ValueKey(task.id),
+          direction: DismissDirection.endToStart,
           background: Container(
             alignment: Alignment.centerRight,
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -58,11 +40,10 @@ class _TaskListViewState extends State<TaskListView> {
             ),
             child: const Icon(Icons.delete, color: Colors.white),
           ),
-
-          onDismissed: (direction) async {
-            await deleteTask(index);
+          onDismissed: (_) {
+            // context.read → no rebuild triggered
+            context.read<TaskProvider>().deleteTask(task.id);
           },
-
           child: Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Container(
@@ -73,68 +54,56 @@ class _TaskListViewState extends State<TaskListView> {
               ),
               child: Row(
                 children: [
-                  Checkbox(
-                    value: widget.tasks[index].isDone,
-                    onChanged: (value) async {
-                      setState(() {
-                        widget.tasks[index].isDone = value ?? false;
-                      });
-
-                      final allData = PrefsService().getString(
-                        StorageKey.tasks,
-                      );
-
-                      if (allData != null) {
-                        List<TaskModel> allDataList =
-                            (jsonDecode(allData) as List)
-                                .map((e) => TaskModel.fromJson(e))
-                                .toList();
-
-                        final newIndex = allDataList.indexWhere(
-                          (e) => e.id == widget.tasks[index].id,
-                        );
-
-                        allDataList[newIndex] = widget.tasks[index];
-
-                        await PrefsService().setString(
-                          StorageKey.tasks,
-                          jsonEncode(
-                            allDataList.map((e) => e.toMap()).toList(),
-                          ),
-                        );
-
-                        widget.reloadTasks();
-                      }
-                    },
+                  // ── Checkbox: Selector rebuilds ONLY this task item ──────
+                  Selector<TaskProvider, bool>(
+                    selector: (_, p) =>
+                        p.tasks.firstWhere(
+                          (t) => t.id == task.id,
+                          orElse: () => task,
+                        ).isDone,
+                    builder: (context, isDone, _) => Checkbox(
+                      value: isDone,
+                      onChanged: (_) {
+                        context.read<TaskProvider>().toggleTaskDone(task.id);
+                      },
+                    ),
                   ),
-
                   const SizedBox(width: 8),
-
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            widget.tasks[index].taskName,
-                            style: widget.tasks[index].isDone
-                                ? Theme.of(context).textTheme.titleMedium
-                                : Theme.of(context).textTheme.labelSmall,
-                          ),
-
-                          Text(
-                            widget.tasks[index].taskDescription,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: widget.tasks[index].isDone
-                                ? Theme.of(context).textTheme.titleMedium!
+                      child: Selector<TaskProvider, bool>(
+                        selector: (_, p) =>
+                            p.tasks.firstWhere(
+                              (t) => t.id == task.id,
+                              orElse: () => task,
+                            ).isDone,
+                        builder: (context, isDone, _) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              task.taskName,
+                              style: isDone
+                                  ? Theme.of(context).textTheme.titleMedium
+                                  : Theme.of(context).textTheme.labelSmall,
+                            ),
+                            Text(
+                              task.taskDescription,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: isDone
+                                  ? Theme.of(context)
+                                      .textTheme
+                                      .titleMedium!
                                       .copyWith(fontSize: 12)
-                                : Theme.of(context).textTheme.labelSmall!
+                                  : Theme.of(context)
+                                      .textTheme
+                                      .labelSmall!
                                       .copyWith(fontSize: 12),
-                          ),
-                        ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
