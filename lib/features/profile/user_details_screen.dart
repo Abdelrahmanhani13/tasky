@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tasky/core/widgets/custom_text_field.dart';
 import 'package:tasky/providers/user_provider.dart';
+import 'package:tasky/core/constants/app_sizes.dart';
 
 class UserDetailsScreen extends StatefulWidget {
   const UserDetailsScreen({super.key});
@@ -36,7 +37,7 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('User Details')),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(AppSizes.p16),
         child: Form(
           key: _formKey,
           child: Column(
@@ -52,7 +53,7 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: AppSizes.h20),
               CustomTextField(
                 controller: _quoteController,
                 hintText: 'One task at a time. One step closer.',
@@ -65,9 +66,9 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                   backgroundColor: const Color(0xff15B86C),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(100),
+                    borderRadius: BorderRadius.circular(AppSizes.r100),
                   ),
-                  minimumSize: const Size.fromHeight(48),
+                  minimumSize: Size.fromHeight(AppSizes.h48),
                   elevation: 0,
                 ),
                 onPressed: () async {

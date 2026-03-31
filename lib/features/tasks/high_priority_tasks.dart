@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tasky/models/task_model.dart';
+import 'package:tasky/core/constants/app_sizes.dart';
 
 class HighPriorityTasks extends StatelessWidget {
   const HighPriorityTasks({super.key, required this.highPriorityTasks});
@@ -15,10 +16,10 @@ class HighPriorityTasks extends StatelessWidget {
     if (lastFour.isEmpty) {
       return Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(AppSizes.p16),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.primaryContainer,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppSizes.r20),
         ),
         child: const Text(
           'No high priority tasks yet !',
@@ -29,45 +30,45 @@ class HighPriorityTasks extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(AppSizes.p16),
       decoration: BoxDecoration(
         color: const Color(0xff282828),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppSizes.r20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'High Priority Tasks',
             style: TextStyle(
-              fontSize: 14,
-              color: Color(0xff15B86C),
+              fontSize: AppSizes.fs14,
+              color: const Color(0xff15B86C),
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: AppSizes.h12),
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: lastFour.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
+            separatorBuilder: (_, _) => SizedBox(height: AppSizes.h8),
             itemBuilder: (context, index) {
               final task = lastFour[index];
 
               return Container(
-                padding: const EdgeInsets.all(12),
+                padding: EdgeInsets.all(AppSizes.p12),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppSizes.r12),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.priority_high,
-                      color: Color(0xff15B86C),
-                      size: 20,
+                      color: const Color(0xff15B86C),
+                      size: AppSizes.r20,
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: AppSizes.w8),
                     Expanded(
                       child: Text(
                         task.taskName,

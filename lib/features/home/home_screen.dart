@@ -9,6 +9,7 @@ import 'package:tasky/features/tasks/high_priority_tasks.dart';
 import 'package:tasky/features/tasks/task_list_view.dart';
 import 'package:tasky/providers/task_provider.dart';
 import 'package:tasky/providers/user_provider.dart';
+import 'package:tasky/core/constants/app_sizes.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -24,7 +25,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       floatingActionButton: SizedBox(
-        height: 40,
+        height: AppSizes.h40,
         child: FloatingActionButton.extended(
           backgroundColor: const Color(0xff15B86C),
           foregroundColor: const Color(0xffFFFCFC),
@@ -40,7 +41,7 @@ class HomeScreen extends StatelessWidget {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: EdgeInsets.all(AppSizes.p16),
           child: Column(
             children: [
               // ── Greeting row ───────────────────────────────────────────
@@ -59,7 +60,7 @@ class HomeScreen extends StatelessWidget {
                               : FileImage(image) as ImageProvider,
                         ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: AppSizes.w8),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,7 +84,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: AppSizes.h16),
 
               // ── Header text (static) ───────────────────────────────────
               Column(
@@ -112,15 +113,15 @@ class HomeScreen extends StatelessWidget {
                 builder: (context, data, _) {
                   final (done, total, prog, percent) = data;
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    padding: EdgeInsets.symmetric(horizontal: AppSizes.w8),
                     child: Container(
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(AppSizes.r20),
                         color: Theme.of(context).colorScheme.primaryContainer,
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.all(16.0),
+                        padding: EdgeInsets.all(AppSizes.p16),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,7 +132,7 @@ class HomeScreen extends StatelessWidget {
                                   'Achieved Tasks',
                                   style: Theme.of(context).textTheme.labelSmall,
                                 ),
-                                const SizedBox(height: 4),
+                                SizedBox(height: AppSizes.h4),
                                 Text(
                                   '$done Out of $total Done',
                                   style: Theme.of(context).textTheme.titleSmall,
@@ -144,8 +145,8 @@ class HomeScreen extends StatelessWidget {
                                 Transform.rotate(
                                   angle: -pi / 2,
                                   child: SizedBox(
-                                    height: 48,
-                                    width: 48,
+                                    height: AppSizes.h48,
+                                    width: AppSizes.w48,
                                     child: CircularProgressIndicator(
                                       valueColor: const AlwaysStoppedAnimation(
                                         Color(0xff15B86C),
@@ -169,7 +170,7 @@ class HomeScreen extends StatelessWidget {
                   );
                 },
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: AppSizes.h8),
 
               // ── High priority tasks – rebuilds only when HP list changes ─
               Selector<TaskProvider, List>(
@@ -178,20 +179,20 @@ class HomeScreen extends StatelessWidget {
                     HighPriorityTasks(highPriorityTasks: hpTasks.cast()),
               ),
 
-              const SizedBox(height: 16),
+              SizedBox(height: AppSizes.h16),
 
               // ── "My tasks (n)" header ──────────────────────────────────
               Selector<TaskProvider, int>(
                 selector: (_, p) => p.totalTasks,
                 builder: (context, total, _) => Padding(
-                  padding: const EdgeInsets.only(top: 24, bottom: 16),
+                  padding: EdgeInsets.only(top: AppSizes.h24, bottom: AppSizes.h16),
                   child: Align(
                     alignment: Alignment.bottomLeft,
                     child: Text(
                       'My tasks${total > 0 ? ' ($total)' : ''}',
                       style: Theme.of(
                         context,
-                      ).textTheme.displaySmall!.copyWith(fontSize: 20),
+                      ).textTheme.displaySmall!.copyWith(fontSize: AppSizes.fs20),
                     ),
                   ),
                 ),

@@ -8,6 +8,7 @@ import 'package:tasky/features/navigation/main_screen.dart';
 import 'package:tasky/features/welcome/welcome_screen.dart';
 import 'package:tasky/providers/task_provider.dart';
 import 'package:tasky/providers/user_provider.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,13 +37,21 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
       valueListenable: ThemeController.themeNotifier,
-      builder: (BuildContext context, value, Widget? child) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'Tasky App',
-        theme: lightTheme,
-        darkTheme: darkTheme,
-        themeMode: value,
-        home: userName == null ? WelcomeScreen() : MainScreen(),
+      builder: (BuildContext context, value, Widget? child) => ScreenUtilInit(
+        designSize: const Size(375, 812),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        builder: (_, child) {
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            title: 'Tasky App',
+            theme: lightTheme,
+            darkTheme: darkTheme,
+            themeMode: value,
+            home: child,
+          );
+        },
+        child: userName == null ? WelcomeScreen() : const MainScreen(),
       ),
     );
   }

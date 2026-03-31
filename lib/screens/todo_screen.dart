@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tasky/features/tasks/task_list_view.dart';
 import 'package:tasky/providers/task_provider.dart';
+import 'package:tasky/core/constants/app_sizes.dart';
 
 class TodoScreen extends StatelessWidget {
   const TodoScreen({super.key});
@@ -17,7 +18,7 @@ class TodoScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('To Do Tasks')),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(AppSizes.p16),
           child: TaskListView(tasks: todoTasks),
         ),
       ),

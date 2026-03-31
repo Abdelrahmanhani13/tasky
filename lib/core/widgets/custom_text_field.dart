@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tasky/core/constants/app_sizes.dart';
 
 class CustomTextField extends StatelessWidget {
   const CustomTextField({
@@ -21,7 +22,7 @@ class CustomTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(textTitle, style: Theme.of(context).textTheme.labelSmall),
-        SizedBox(height: 8),
+        SizedBox(height: AppSizes.h8),
         TextFormField(
           validator: validator,
           controller: controller,

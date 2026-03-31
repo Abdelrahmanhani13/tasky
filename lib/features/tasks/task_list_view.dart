@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tasky/models/task_model.dart';
 import 'package:tasky/providers/task_provider.dart';
+import 'package:tasky/core/constants/app_sizes.dart';
 
 class TaskListView extends StatelessWidget {
   const TaskListView({super.key, this.tasks});
@@ -23,7 +24,7 @@ class TaskListView extends StatelessWidget {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.only(bottom: 60),
+      padding: EdgeInsets.only(bottom: AppSizes.h64),
       itemCount: taskList.length,
       itemBuilder: (context, index) {
         final task = taskList[index];
@@ -33,10 +34,10 @@ class TaskListView extends StatelessWidget {
           direction: DismissDirection.endToStart,
           background: Container(
             alignment: Alignment.centerRight,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: EdgeInsets.symmetric(horizontal: AppSizes.p20),
             decoration: BoxDecoration(
               color: Colors.red,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppSizes.r20),
             ),
             child: const Icon(Icons.delete, color: Colors.white),
           ),
@@ -45,12 +46,12 @@ class TaskListView extends StatelessWidget {
             context.read<TaskProvider>().deleteTask(task.id);
           },
           child: Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: EdgeInsets.only(top: AppSizes.h8),
             child: Container(
-              constraints: const BoxConstraints(minHeight: 56),
+              constraints: BoxConstraints(minHeight: AppSizes.h48),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppSizes.r20),
               ),
               child: Row(
                 children: [
@@ -68,10 +69,10 @@ class TaskListView extends StatelessWidget {
                       },
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: AppSizes.w8),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      padding: EdgeInsets.symmetric(vertical: AppSizes.p12),
                       child: Selector<TaskProvider, bool>(
                         selector: (_, p) =>
                             p.tasks.firstWhere(
@@ -96,11 +97,11 @@ class TaskListView extends StatelessWidget {
                                   ? Theme.of(context)
                                       .textTheme
                                       .titleMedium!
-                                      .copyWith(fontSize: 12)
+                                      .copyWith(fontSize: AppSizes.fs12)
                                   : Theme.of(context)
                                       .textTheme
                                       .labelSmall!
-                                      .copyWith(fontSize: 12),
+                                      .copyWith(fontSize: AppSizes.fs12),
                             ),
                           ],
                         ),

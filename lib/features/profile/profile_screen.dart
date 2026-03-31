@@ -8,6 +8,8 @@ import 'package:tasky/core/theme/theme_controller.dart';
 import 'package:tasky/features/profile/user_details_screen.dart';
 import 'package:tasky/features/welcome/welcome_screen.dart';
 import 'package:tasky/providers/user_provider.dart';
+import 'package:tasky/core/constants/app_sizes.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -20,7 +22,10 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('My Profile')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSizes.p20,
+          vertical: AppSizes.h16,
+        ),
         child: Column(
           children: [
             // ── Profile avatar – rebuilds only when profileImage changes ──
@@ -30,7 +35,7 @@ class ProfileScreen extends StatelessWidget {
                 alignment: Alignment.bottomRight,
                 children: [
                   CircleAvatar(
-                    radius: 65,
+                    radius: 65.r,
                     backgroundColor: colorScheme.surfaceContainerHighest,
                     backgroundImage: image == null
                         ? const AssetImage('assets/images/Thumbnail.png')
@@ -39,16 +44,16 @@ class ProfileScreen extends StatelessWidget {
                   GestureDetector(
                     onTap: () => _showImageSourceDialog(context),
                     child: Container(
-                      height: 36,
-                      width: 36,
+                      height: 36.w,
+                      width: 36.w,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: colorScheme.primaryContainer,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.camera_alt_rounded,
-                        color: Color(0xff15B86C),
-                        size: 20,
+                        color: const Color(0xff15B86C),
+                        size: AppSizes.r20,
                       ),
                     ),
                   ),
@@ -56,12 +61,12 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 20),
+            SizedBox(height: AppSizes.h20),
 
             // ── Name & quote – rebuilds when user name/quote changes ───────
             Selector<UserProvider, (String, String)>(
               selector: (_, p) => (p.userName, p.motivationQuote),
-              builder: (_, data, __) {
+              builder: (_, data, _) {
                 final (name, quote) = data;
                 return Column(
                   children: [
@@ -72,7 +77,7 @@ class ProfileScreen extends StatelessWidget {
                         decoration: TextDecoration.none,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6.h),
                     Text(
                       quote.isEmpty ? 'Keep going!' : quote,
                       textAlign: TextAlign.center,
@@ -85,7 +90,7 @@ class ProfileScreen extends StatelessWidget {
               },
             ),
 
-            const SizedBox(height: 40),
+            SizedBox(height: AppSizes.h40),
 
             Align(
               alignment: Alignment.centerLeft,
@@ -98,7 +103,7 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 12),
+            SizedBox(height: AppSizes.h12),
 
             // ── User Details row ──────────────────────────────────────────
             _buildListTile(
@@ -108,14 +113,12 @@ class ProfileScreen extends StatelessWidget {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const UserDetailsScreen(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const UserDetailsScreen()),
                 );
               },
             ),
 
-            Divider(color: colorScheme.outlineVariant, height: 32),
+            Divider(color: colorScheme.outlineVariant, height: AppSizes.h32),
 
             // ── Dark Mode toggle ──────────────────────────────────────────
             _buildListTile(
@@ -129,8 +132,9 @@ class ProfileScreen extends StatelessWidget {
                   return Switch(
                     value: isDark,
                     activeThumbColor: const Color(0xff15B86C),
-                    activeTrackColor:
-                        const Color(0xff15B86C).withValues(alpha: 0.54),
+                    activeTrackColor: const Color(
+                      0xff15B86C,
+                    ).withValues(alpha: 0.54),
                     inactiveThumbColor: colorScheme.outline,
                     inactiveTrackColor: colorScheme.surfaceContainerHighest,
                     onChanged: (_) => ThemeController.toggleTheme(),
@@ -139,7 +143,7 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
 
-            Divider(color: colorScheme.outlineVariant, height: 32),
+            Divider(color: colorScheme.outlineVariant, height: AppSizes.h32),
 
             // ── Log Out ───────────────────────────────────────────────────
             _buildListTile(
@@ -175,7 +179,7 @@ class ProfileScreen extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       contentPadding: EdgeInsets.zero,
-      leading: Icon(icon, color: colorScheme.onSurface, size: 26),
+      leading: Icon(icon, color: colorScheme.onSurface, size: 26.sp),
       title: Text(
         title,
         style: textTheme.titleMedium?.copyWith(
@@ -183,10 +187,11 @@ class ProfileScreen extends StatelessWidget {
           decoration: TextDecoration.none,
         ),
       ),
-      trailing: trailing ??
+      trailing:
+          trailing ??
           Icon(
             Icons.arrow_forward_ios_rounded,
-            size: 18,
+            size: 18.sp,
             color: colorScheme.onSurfaceVariant,
           ),
     );

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:tasky/core/widgets/custom_text_field.dart';
 import 'package:tasky/models/task_model.dart';
 import 'package:tasky/providers/task_provider.dart';
+import 'package:tasky/core/constants/app_sizes.dart';
 
 class AddTaskScreen extends StatefulWidget {
   const AddTaskScreen({super.key});
@@ -31,7 +32,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       appBar: AppBar(title: const Text('New Task')),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: EdgeInsets.symmetric(horizontal: AppSizes.w16, vertical: AppSizes.h8),
           child: Form(
             key: _globalKey,
             child: Column(
@@ -42,7 +43,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(height: 8),
+                        SizedBox(height: AppSizes.h8),
                         CustomTextField(
                           controller: _taskNameController,
                           hintText: 'Finish UI design for login screen',
@@ -54,7 +55,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                             return null;
                           },
                         ),
-                        const SizedBox(height: 20),
+                        SizedBox(height: AppSizes.h20),
                         CustomTextField(
                           controller: _taskDescriptionController,
                           hintText:
@@ -62,7 +63,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                           textTitle: 'Task Description',
                           maxLines: 6,
                         ),
-                        const SizedBox(height: 20),
+                        SizedBox(height: AppSizes.h20),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -71,7 +72,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                               style: Theme.of(context)
                                   .textTheme
                                   .titleLarge!
-                                  .copyWith(fontSize: 20),
+                                  .copyWith(fontSize: AppSizes.fs20),
                             ),
                             Switch(
                               activeTrackColor: const Color(0xff15B86C),
@@ -86,15 +87,15 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: AppSizes.h16),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadiusGeometry.circular(100),
+                      borderRadius: BorderRadiusGeometry.circular(AppSizes.r100),
                     ),
                     backgroundColor: const Color(0xff15B86C),
                     foregroundColor: const Color(0xffFFFCFC),
-                    fixedSize: Size(MediaQuery.sizeOf(context).width, 40),
+                    fixedSize: Size(MediaQuery.sizeOf(context).width, AppSizes.h40),
                   ),
                   onPressed: () async {
                     if (_globalKey.currentState!.validate()) {
