@@ -15,10 +15,14 @@ class TaskModel {
 
   factory TaskModel.fromJson(Map<String, dynamic> json) {
     return TaskModel(
-      taskName: json['taskName'],
-      taskDescription: json['taskDescription'],
-      isHighPriority: json['isHighPriority'],
-      isDone: json['isDone'] ?? false,
+      taskName: json['taskName'] ?? '',
+      taskDescription: json['taskDescription'] ?? '',
+      isHighPriority: (json['isHighPriority'] is int
+              ? json['isHighPriority'] == 1
+              : json['isHighPriority']) ??
+          false,
+      isDone: (json['isDone'] is int ? json['isDone'] == 1 : json['isDone']) ??
+          false,
       id: json['id'] ?? 0,
     );
   }
@@ -28,8 +32,8 @@ class TaskModel {
       'id': id,
       'taskName': taskName,
       'taskDescription': taskDescription,
-      'isHighPriority': isHighPriority,
-      'isDone': isDone,
+      'isHighPriority': isHighPriority ? 1 : 0,
+      'isDone': isDone ? 1 : 0,
     };
   }
 }

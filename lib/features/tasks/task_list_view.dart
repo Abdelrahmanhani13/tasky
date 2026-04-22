@@ -14,13 +14,10 @@ class TaskListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Use provided list or fall back to the full provider list
-    final taskList =
-        tasks ?? context.watch<TaskProvider>().tasks;
+    final taskList = tasks ?? context.watch<TaskProvider>().tasks;
 
     if (taskList.isEmpty) {
-      return const Center(
-        child: Text('No tasks yet!'),
-      );
+      return const Center(child: Text('No tasks yet!'));
     }
 
     return ListView.builder(
@@ -42,7 +39,6 @@ class TaskListView extends StatelessWidget {
             child: const Icon(Icons.delete, color: Colors.white),
           ),
           onDismissed: (_) {
-            // context.read → no rebuild triggered
             context.read<TaskProvider>().deleteTask(task.id);
           },
           child: Padding(
@@ -117,3 +113,4 @@ class TaskListView extends StatelessWidget {
     );
   }
 }
+

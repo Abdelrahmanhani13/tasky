@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:tasky/core/theme/theme_controller.dart';
 import 'package:tasky/features/profile/user_details_screen.dart';
 import 'package:tasky/features/welcome/welcome_screen.dart';
+import 'package:tasky/providers/task_provider.dart';
 import 'package:tasky/providers/user_provider.dart';
 import 'package:tasky/core/constants/app_sizes.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -152,8 +153,12 @@ class ProfileScreen extends StatelessWidget {
               title: 'Log Out',
               onTap: () async {
                 final userProvider = context.read<UserProvider>();
+                final taskProvider = context.read<TaskProvider>();
                 final nav = Navigator.of(context);
+                
                 await userProvider.logout();
+                taskProvider.clearTasks(); // Clear local memory state
+                
                 nav.pushAndRemoveUntil(
                   MaterialPageRoute(builder: (_) => WelcomeScreen()),
                   (_) => false,
@@ -199,18 +204,31 @@ class ProfileScreen extends StatelessWidget {
 
   Future<File> _saveImageToAppDir(XFile image) async {
     final appDir = await getApplicationDocumentsDirectory();
-    const fileName = 'profile_picture.png';
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final fileName = 'profile_image_$timestamp.png';
     return File(image.path).copy('${appDir.path}/$fileName');
   }
 
   Future<void> _pickImage(BuildContext context, ImageSource source) async {
     final picker = ImagePicker();
     final userProvider = context.read<UserProvider>();
-    final XFile? image = await picker.pickImage(source: source);
+    
+    try {
+      final XFile? image = await picker.pickImage(source: source);
 
-    if (image != null) {
-      final savedImage = await _saveImageToAppDir(image);
-      await userProvider.updateProfileImage(savedImage);
+      if (image != null) {
+        final savedImage = await _saveImageToAppDir(image);
+        await userProvider.updateProfileImage(savedImage);
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to pick image: ${e.toString()}'),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      }
     }
   }
 

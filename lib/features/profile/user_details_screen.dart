@@ -73,12 +73,13 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                 ),
                 onPressed: () async {
                   if (_formKey.currentState!.validate()) {
-                    // context.read → no rebuild here, just an action
+                    // Capture navigator before async gap
+                    final nav = Navigator.of(context);
                     await context.read<UserProvider>().saveUser(
                           name: _nameController.text.trim(),
                           quote: _quoteController.text.trim(),
                         );
-                    if (mounted) Navigator.pop(context);
+                    if (mounted) nav.pop();
                   }
                 },
                 child: const Text('Save Changes'),

@@ -91,20 +91,22 @@ class HomeScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Yuhuu ,Your work Is ',
+                    'Yuhuu, Your work Is',
                     style: Theme.of(context).textTheme.displayLarge,
                   ),
                   Row(
                     children: [
                       Text(
-                        'almost done ! ',
+                        'almost done!',
                         style: Theme.of(context).textTheme.displayLarge,
                       ),
+                      SizedBox(width: AppSizes.w8),
                       SvgPicture.asset('assets/images/wave_hand.svg'),
                     ],
                   ),
                 ],
               ),
+              SizedBox(height: AppSizes.h24), // Added gap here
 
               // ── Progress card – rebuilds only when progress data changes ─
               Selector<TaskProvider, (int, int, double, String)>(
@@ -113,7 +115,7 @@ class HomeScreen extends StatelessWidget {
                 builder: (context, data, _) {
                   final (done, total, prog, percent) = data;
                   return Padding(
-                    padding: EdgeInsets.symmetric(horizontal: AppSizes.w8),
+                    padding: EdgeInsets.symmetric(horizontal: AppSizes.w4),
                     child: Container(
                       width: double.infinity,
                       decoration: BoxDecoration(
@@ -121,21 +123,29 @@ class HomeScreen extends StatelessWidget {
                         color: Theme.of(context).colorScheme.primaryContainer,
                       ),
                       child: Padding(
-                        padding: EdgeInsets.all(AppSizes.p16),
+                        padding: EdgeInsets.all(AppSizes.p20),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   'Achieved Tasks',
-                                  style: Theme.of(context).textTheme.labelSmall,
+                                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    fontSize: AppSizes.fs14,
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                  ),
                                 ),
-                                SizedBox(height: AppSizes.h4),
+                                SizedBox(height: AppSizes.h8),
                                 Text(
                                   '$done Out of $total Done',
-                                  style: Theme.of(context).textTheme.titleSmall,
+                                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    fontSize: AppSizes.fs16,
+                                    fontWeight: FontWeight.w600,
+                                    color: Theme.of(context).colorScheme.onSurface,
+                                  ),
                                 ),
                               ],
                             ),
@@ -148,18 +158,22 @@ class HomeScreen extends StatelessWidget {
                                     height: AppSizes.h48,
                                     width: AppSizes.w48,
                                     child: CircularProgressIndicator(
+                                      strokeWidth: 6,
                                       valueColor: const AlwaysStoppedAnimation(
                                         Color(0xff15B86C),
                                       ),
                                       value: prog,
-                                      backgroundColor: const Color(0xff6D6D6D),
+                                      backgroundColor: Theme.of(context).colorScheme.outlineVariant,
                                     ),
                                   ),
                                 ),
                                 Text(
                                   percent,
                                   style: Theme.of(context).textTheme.titleSmall!
-                                      .copyWith(fontWeight: FontWeight.w500),
+                                      .copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: AppSizes.fs12,
+                                      ),
                                 ),
                               ],
                             ),
@@ -170,7 +184,7 @@ class HomeScreen extends StatelessWidget {
                   );
                 },
               ),
-              SizedBox(height: AppSizes.h8),
+              SizedBox(height: AppSizes.h24), // Increased gap
 
               // ── High priority tasks – rebuilds only when HP list changes ─
               Selector<TaskProvider, List>(
@@ -179,20 +193,23 @@ class HomeScreen extends StatelessWidget {
                     HighPriorityTasks(highPriorityTasks: hpTasks.cast()),
               ),
 
-              SizedBox(height: AppSizes.h16),
+              SizedBox(height: AppSizes.h24), // Increased gap
 
               // ── "My tasks (n)" header ──────────────────────────────────
               Selector<TaskProvider, int>(
                 selector: (_, p) => p.totalTasks,
                 builder: (context, total, _) => Padding(
-                  padding: EdgeInsets.only(top: AppSizes.h24, bottom: AppSizes.h16),
+                  padding: EdgeInsets.only(bottom: AppSizes.h12),
                   child: Align(
                     alignment: Alignment.bottomLeft,
                     child: Text(
                       'My tasks${total > 0 ? ' ($total)' : ''}',
                       style: Theme.of(
                         context,
-                      ).textTheme.displaySmall!.copyWith(fontSize: AppSizes.fs20),
+                      ).textTheme.displaySmall!.copyWith(
+                        fontSize: AppSizes.fs20,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),

@@ -1,8 +1,5 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
-import 'package:tasky/core/constants/storage_key.dart';
-import 'package:tasky/core/services/prefs_service.dart';
+import 'package:tasky/core/services/sqflite_service.dart';
 import 'package:tasky/models/task_model.dart';
 
 class TaskProvider extends ChangeNotifier {
@@ -30,11 +27,10 @@ class TaskProvider extends ChangeNotifier {
 
   // ── Load ─────────────────────────────────────────────────────────────────
   Future<void> loadTasks() async {
-    final json = PrefsService().getString(StorageKey.tasks);
-    if (json != null) {
-      final decoded = jsonDecode(json) as List<dynamic>;
-      _tasks = decoded.map((e) => TaskModel.fromJson(e)).toList();
-    } else {
+    try {
+      _tasks = await SqfliteService().getTasks();
+    } catch (e) {
+      debugPrint('Error loading tasks: $e');
       _tasks = [];
     }
     notifyListeners();
@@ -43,7 +39,7 @@ class TaskProvider extends ChangeNotifier {
   // ── Add ──────────────────────────────────────────────────────────────────
   Future<void> addTask(TaskModel task) async {
     _tasks.add(task);
-    await _persist();
+    await SqfliteService().insertTask(task);
     notifyListeners();
   }
 
@@ -52,20 +48,20 @@ class TaskProvider extends ChangeNotifier {
     final index = _tasks.indexWhere((t) => t.id == id);
     if (index == -1) return;
     _tasks[index].isDone = !_tasks[index].isDone;
-    await _persist();
+    await SqfliteService().updateTask(_tasks[index]);
     notifyListeners();
   }
 
   // ── Delete ────────────────────────────────────────────────────────────────
   Future<void> deleteTask(int id) async {
     _tasks.removeWhere((t) => t.id == id);
-    await _persist();
+    await SqfliteService().deleteTask(id);
     notifyListeners();
   }
 
-  // ── Persist helpers ───────────────────────────────────────────────────────
-  Future<void> _persist() async {
-    final encoded = jsonEncode(_tasks.map((t) => t.toMap()).toList());
-    await PrefsService().setString(StorageKey.tasks, encoded);
+  // ── Clear ─────────────────────────────────────────────────────────────────
+  void clearTasks() {
+    _tasks = [];
+    notifyListeners();
   }
 }

@@ -1,8 +1,8 @@
 import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:tasky/core/constants/storage_key.dart';
 import 'package:tasky/core/services/prefs_service.dart';
+import 'package:tasky/core/services/sqflite_service.dart';
 
 class UserProvider extends ChangeNotifier {
   String _userName = '';
@@ -40,6 +40,15 @@ class UserProvider extends ChangeNotifier {
 
   // ── Update profile image ──────────────────────────────────────────────────
   Future<void> updateProfileImage(File image) async {
+    // Delete old image file if it exists to save space
+    if (_profileImage != null && await _profileImage!.exists()) {
+      try {
+        await _profileImage!.delete();
+      } catch (e) {
+        debugPrint('Error deleting old profile image: $e');
+      }
+    }
+
     _profileImage = image;
     await PrefsService().setString(StorageKey.profileImagePath, image.path);
     notifyListeners();
@@ -49,8 +58,10 @@ class UserProvider extends ChangeNotifier {
   Future<void> logout() async {
     await PrefsService().remove(StorageKey.userName);
     await PrefsService().remove(StorageKey.motivationQuote);
-    await PrefsService().remove(StorageKey.tasks);
     await PrefsService().remove(StorageKey.profileImagePath);
+    // Clear tasks first, then close the connection
+    await SqfliteService().clearTasks();
+    await SqfliteService().close();
     _userName = '';
     _motivationQuote = '';
     _profileImage = null;

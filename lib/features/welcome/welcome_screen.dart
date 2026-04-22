@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tasky/core/constants/app_sizes.dart';        // ← new import
 import 'package:tasky/core/constants/storage_key.dart';
 import 'package:tasky/core/services/prefs_service.dart';
@@ -13,151 +14,207 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            child: Form(
-              key: _globalKey,
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SvgPicture.asset('assets/images/logo.svg'),
-                      SizedBox(width: AppSizes.logoTextGap),
-                      Text(
-                        'Tasky',
-                        style: Theme.of(context).textTheme.displayMedium,
-                      ),
-                    ],
+      body: Stack(
+        children: [
+          // ── Background Design (Static) ──────────────────────────────────
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: MediaQuery.of(context).size.height * 0.45,
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xff15B86C),
+                    Color(0xFF006C4F),
+                  ],
+                ),
+              ),
+              child: Opacity(
+                opacity: 0.1,
+                child: Padding(
+                  padding: EdgeInsets.only(top: AppSizes.h108),
+                  child: SvgPicture.asset(
+                    'assets/images/logo.svg',
+                    colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                    width: 200.w,
                   ),
-
-                  SizedBox(height: AppSizes.h108),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Welcome To Tasky ',
-                        style: Theme.of(context).textTheme.displaySmall,
-                      ),
-                      SizedBox(width: AppSizes.welcomeTextGap),
-                      SvgPicture.asset('assets/images/wave_hand.svg'),
-                    ],
-                  ),
-                  SizedBox(height: AppSizes.h8),
-                  Text(
-                    'Your productivity journey starts here.',
-                    style: Theme.of(context)
-                        .textTheme
-                        .displaySmall!
-                        .copyWith(fontSize: AppSizes.subtitleFont),
-                  ),
-                  SizedBox(height: AppSizes.h24),
-                  SvgPicture.asset(
-                    'assets/images/pana.svg',
-                    width: AppSizes.panaWidth,
-                    height: AppSizes.panaHeight,
-                  ),
-                  SizedBox(height: AppSizes.h28),
-
-                  // Full Name Label
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: AppSizes.p16),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Full Name',
-                        style: Theme.of(context)
-                            .textTheme
-                            .displaySmall!
-                            .copyWith(fontSize: AppSizes.subtitleFont),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: AppSizes.h8),
-
-                  // TextFormField
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: AppSizes.p16),
-                    child: TextFormField(
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'field must be not empty';
-                        }
-                        return null;
-                      },
-                      controller: controller,
-                      style: TextStyle(color: const Color(0xffFFFCFC), fontSize: AppSizes.fs16),
-                      cursorColor: Colors.white,
-                      decoration: InputDecoration(
-                        hintText: 'e.g. Sarah Khalid',
-                        hintStyle: TextStyle(fontSize: AppSizes.fs16),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: AppSizes.h24),
-
-                  // Button
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: AppSizes.p16),
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppSizes.r100),
-                        ),
-                        backgroundColor: const Color(0xff15B86C),
-                        foregroundColor: const Color(0xffFFFCFC),
-                        fixedSize: Size.fromHeight(AppSizes.buttonHeight),
-                      ),
-                      onPressed: () async {
-                        if (_globalKey.currentState!.validate()) {
-                          await PrefsService().setString(
-                            StorageKey.userName,
-                            controller.text,
-                          );
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const MainScreen(),
-                            ),
-                          );
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Row(
-                                children: [
-                                  const Icon(Icons.error_outline, color: Colors.white),
-                                  SizedBox(width: AppSizes.snackbarIconGap),
-                                  Text(
-                                    "Login failed, please try again",
-                                    style: TextStyle(fontSize: AppSizes.fs14),
-                                  ),
-                                ],
-                              ),
-                              backgroundColor: const Color(0xff3A3A3A),
-                              behavior: SnackBarBehavior.floating,
-                              margin: EdgeInsets.symmetric(
-                                horizontal: AppSizes.snackbarHorizontalMargin,
-                                vertical: AppSizes.snackbarVerticalMargin,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(AppSizes.r12),
-                              ),
-                              elevation: 6,
-                              duration: const Duration(seconds: 2),
-                            ),
-                          );
-                        }
-                      },
-                      child: Text("Let’s Get Started", style: TextStyle(fontSize: AppSizes.fs16)),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
+
+          // ── Main Content ───────────────────────────────────────────────
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: AppSizes.p24),
+              child: Form(
+                key: _globalKey,
+                child: Column(
+                  children: [
+                    SizedBox(height: AppSizes.h24),
+                    // Header Logo
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SvgPicture.asset(
+                          'assets/images/logo.svg',
+                          height: 32.h,
+                          colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                        ),
+                        SizedBox(width: AppSizes.w8),
+                        Text(
+                          'Tasky',
+                          style: textTheme.displayMedium?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    SizedBox(height: AppSizes.h40),
+                    // Illustration
+                    SvgPicture.asset(
+                      'assets/images/pana.svg',
+                      width: AppSizes.panaWidth,
+                      height: 280.h,
+                    ),
+
+                    SizedBox(height: AppSizes.h24),
+                    // Form Container (Glass-like or solid surface)
+                    Container(
+                      padding: EdgeInsets.all(AppSizes.p24),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).brightness == Brightness.light 
+                            ? Colors.white 
+                            : colorScheme.surface,
+                        borderRadius: BorderRadius.circular(AppSizes.r24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 20,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Welcome Back!',
+                            style: textTheme.displaySmall?.copyWith(
+                              fontSize: AppSizes.fs24,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          SizedBox(height: AppSizes.h8),
+                          Text(
+                            'Stay organized and boost your productivity.',
+                            style: textTheme.titleSmall,
+                          ),
+                          
+                          SizedBox(height: AppSizes.h32),
+                          
+                          Text(
+                            'Full Name',
+                            style: textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          SizedBox(height: AppSizes.h8),
+                          TextFormField(
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter your name';
+                              }
+                              return null;
+                            },
+                            controller: controller,
+                            style: textTheme.bodyLarge,
+                            decoration: InputDecoration(
+                              hintText: 'e.g. Sarah Khalid',
+                              prefixIcon: const Icon(Icons.person_outline_rounded),
+                              fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                            ),
+                          ),
+
+                          SizedBox(height: AppSizes.h32),
+
+                          // Button
+                          Container(
+                            width: double.infinity,
+                            height: AppSizes.buttonHeight,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(AppSizes.r12),
+                              gradient: const LinearGradient(
+                                colors: [Color(0xff15B86C), Color(0xFF00965A)],
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xff15B86C).withValues(alpha: 0.3),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                shadowColor: Colors.transparent,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(AppSizes.r12),
+                                ),
+                                foregroundColor: Colors.white,
+                              ),
+                              onPressed: () async {
+                                if (_globalKey.currentState!.validate()) {
+                                  final nav = Navigator.of(context);
+                                  await PrefsService().setString(
+                                    StorageKey.userName,
+                                    controller.text,
+                                  );
+                                  nav.push(
+                                    MaterialPageRoute(builder: (_) => const MainScreen()),
+                                  );
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: const Text("Success is just a name away!"),
+                                      behavior: SnackBarBehavior.floating,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(AppSizes.r12),
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                              child: Text(
+                                "Let’s Get Started",
+                                style: TextStyle(
+                                  fontSize: AppSizes.fs16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
